@@ -25,19 +25,21 @@ return {
 				protobuf = { "buf" },
 			},
 
-			format_on_save = function()
+			format_on_save = function(bufnr)
 				if vim.g.disable_autoformat then
 					return
 				end
 				return {
 					timeout_ms = 500,
-					lsp_format = "fallback",
+					-- cmake: no LSP fallback, or neocmakelsp formats when cmake_format is skipped
+					lsp_format = vim.bo[bufnr].filetype == "cmake" and "never" or "fallback",
 				}
 			end,
 
 			formatters = {
 				["clang-format"] = {
-					prepend_args = { "--style=Chromium" },
+					-- a project's .clang-format wins; Chromium only where there is none
+					prepend_args = { "--fallback-style=Chromium" },
 				},
 				["ruff_organize_imports"] = {
 					command = "ruff",
@@ -53,6 +55,18 @@ return {
 					prepend_args = { "-i", "2", "-ci" },
 				},
 				["cmake_format"] = {
+					-- only in projects with their own cmake-format config
+					condition = function(_, ctx)
+						return vim.fs.find({
+							".cmake-format.yaml",
+							".cmake-format.py",
+							".cmake-format.json",
+							".cmake-format",
+							"cmake-format.yaml",
+							"cmake-format.py",
+							"cmake-format.json",
+						}, { path = ctx.dirname, upward = true })[1] ~= nil
+					end,
 					prepend_args = {
 						"--tab-size",
 						"2",
