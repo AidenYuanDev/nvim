@@ -6,10 +6,22 @@
 local M = {}
 
 M.base46 = {
-  -- 主题由 matugen 从桌面配色生成到 lua/themes/matugen.lua（入口：~/.config/scripts/theme.sh），
-  -- 与 kitty 背景完全一致，所以不需要透明。还没生成过时回退到 catppuccin。
-  theme = vim.uv.fs_stat(vim.fn.stdpath("config") .. "/lua/themes/matugen.lua") and "matugen" or "catppuccin",
+  -- 用 NvChad 自带的主题选择器（<leader>tc）切换，它会改写下面这行；
+  -- 桌面和终端会跟着换（见 lua/core/theme.lua）。"matugen" 表示用 theme.sh 的预设配色。
+  theme = "palenight",
   transparency = false,
+
+  -- base46 默认只给 NvChad 自带的插件配色；这些插件要手动开启，才会用上桌面同一套配色
+  integrations = {
+    "snacks",
+    "neogit",
+    "diffview",
+    "flash",
+    "grug_far",
+    "render-markdown",
+    "dap",
+    "notify", -- noice 的通知视图
+  },
 
   -- hl_override = {
   -- 	Comment = { italic = true },

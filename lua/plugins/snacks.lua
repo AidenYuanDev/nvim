@@ -4,10 +4,12 @@ return {
 	lazy = false,
 	opts = function()
 		return {
-			-- owns `vim.notify`, noice keeps its own notify view disabled
+			-- backend for notifications: noice routes `vim.notify` and renders its
+			-- `notify` view through snacks.notifier (see noice.lua)
 			notifier = {
 				enabled = true,
 			},
+			-- replaces NvChad's indent-blankline (disabled in nvchad-overrides.lua)
 			indent = {
 				enabled = true,
 				scope = {

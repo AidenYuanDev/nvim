@@ -29,6 +29,10 @@ require("lazy").setup({
 -- load theme
 dofile(vim.g.base46_cache .. "defaults")
 dofile(vim.g.base46_cache .. "statusline")
+-- extra base46 integrations enabled in chadrc (plugins outside NvChad don't load these themselves)
+for _, name in ipairs(require("chadrc").base46.integrations or {}) do
+	pcall(dofile, vim.g.base46_cache .. name)
+end
 
 require("core.options")
 require("core.autocmds")

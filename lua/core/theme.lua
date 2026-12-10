@@ -1,48 +1,66 @@
--- :Theme [预设名] —— 在 nvim 里切换整套配色（桌面、终端、nvim 一起换）
--- 实际调用 ~/.config/scripts/theme.sh；预设在 ~/.config/matugen/presets/
-local presets_dir = vim.fn.expand("~/.config/matugen/presets")
+-- 让桌面跟着 NvChad 的主题走
+-- NvChad 的主题选择器（<leader>tc）确认后会把主题名写进 chadrc.lua。
+-- 这里监视 chadrc.lua：主题一变，本 nvim 立即换色，并调用 theme.sh 让桌面和终端从同一主题取色。
+-- 开着多个 nvim 时每个都会收到通知，theme.sh 用锁保证只执行一次。
+local chadrc = vim.fn.stdpath("config") .. "/lua/chadrc.lua"
 local script = vim.fn.expand("~/.config/scripts/theme.sh")
 
-local function presets()
-	local names = {}
-	for _, f in ipairs(vim.fn.globpath(presets_dir, "*.json", false, true)) do
-		table.insert(names, vim.fn.fnamemodify(f, ":t:r"))
+local function theme_in_chadrc()
+	for _, line in ipairs(vim.fn.readfile(chadrc)) do
+		local name = line:match('^%s*theme%s*=%s*"([^"]+)"')
+		if name then
+			return name
+		end
 	end
-	table.sort(names)
-	return names
 end
 
-local function apply(name)
-	vim.notify("切换配色：" .. name .. " …")
-	vim.system({ script, name }, { text = true }, function(res)
-		vim.schedule(function()
-			if res.code ~= 0 then
-				vim.notify("切换失败：" .. vim.trim(res.stderr or ""), vim.log.levels.ERROR)
-				return
-			end
-			-- 当前这个 nvim 直接重载高亮（不依赖 reload-nvim.sh 的 socket 通知）
-			require("base46").load_all_highlights()
-			vim.notify("已切换配色：" .. name)
-		end)
+local function sync_desktop(name)
+	vim.system({ script, "nvchad:" .. name }, { text = true, env = { THEME_SYNC = "1" } }, function(res)
+		if res.code ~= 0 then
+			vim.schedule(function()
+				vim.notify("桌面配色同步失败：" .. vim.trim(res.stderr or ""), vim.log.levels.ERROR)
+			end)
+		end
 	end)
 end
 
-vim.api.nvim_create_user_command("Theme", function(opts)
-	if opts.args ~= "" then
-		apply(opts.args)
-	else
-		vim.ui.select(presets(), { prompt = "选择配色" }, function(choice)
-			if choice then
-				apply(choice)
-			end
-		end)
+local function on_change()
+	local name = theme_in_chadrc()
+	if not name then
+		return
 	end
-end, {
-	nargs = "?",
-	complete = function(lead)
-		return vim.tbl_filter(function(n)
-			return n:find(lead, 1, true) == 1
-		end, presets())
+	local nvconfig = require("nvconfig")
+	if nvconfig.base46.theme ~= name then
+		require("nvchad.themes.utils").reload_theme(name)
+	end
+	if name ~= "matugen" then -- "matugen" = 预设配色模式，由 theme.sh 负责
+		sync_desktop(name)
+	end
+end
+
+-- 编辑器保存文件时可能会替换文件（inode 变了），所以每次触发后重新挂监视
+local watcher
+local function watch()
+	if watcher then
+		watcher:stop()
+	end
+	watcher = vim.uv.new_fs_event()
+	watcher:start(chadrc, {}, vim.schedule_wrap(function()
+		vim.defer_fn(function()
+			on_change()
+			watch()
+		end, 100)
+	end))
+end
+watch()
+
+-- :Lazy update 之后 NvChad 的主题可能改了颜色，重新取一次色
+vim.api.nvim_create_autocmd("User", {
+	pattern = "LazyUpdate",
+	callback = function()
+		local name = theme_in_chadrc()
+		if name and name ~= "matugen" then
+			vim.system({ script, "nvchad:" .. name })
+		end
 	end,
-	desc = "切换整套配色（桌面 + 终端 + nvim）",
 })

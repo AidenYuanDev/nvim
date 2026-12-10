@@ -264,9 +264,11 @@ map("n", "<leader>cc", "<cmd>Countdown<CR>", { desc = "Countdown check remaining
 map("n", "<leader>cs", "<cmd>CountdownStop<CR>", { desc = "Countdown stop" })
 
 -- ═══════════════════════════════════════════════════
--- Theme（整套配色，见 lua/core/theme.lua）
+-- Theme（NvChad 主题选择器；<leader>th 被翻译占用，所以用 tc）
 -- ═══════════════════════════════════════════════════
-map("n", "<leader>tc", "<cmd>Theme<CR>", { desc = "Theme pick color scheme (desktop + nvim)" })
+map("n", "<leader>tc", function()
+	require("nvchad.themes").open()
+end, { desc = "Theme pick (NvChad picker, desktop follows)" })
 
 -- ═══════════════════════════════════════════════════
 -- Comment Translate
