@@ -1,2 +1,4 @@
 lazy-lock.json
 *.log
+# 由 ~/.config/scripts/theme.sh 生成
+lua/themes/matugen.lua

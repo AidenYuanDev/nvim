@@ -6,7 +6,10 @@
 local M = {}
 
 M.base46 = {
-  theme = "palenight",
+  -- 主题由 matugen 从桌面配色生成到 lua/themes/matugen.lua（入口：~/.config/scripts/theme.sh），
+  -- 与 kitty 背景完全一致，所以不需要透明。还没生成过时回退到 catppuccin。
+  theme = vim.uv.fs_stat(vim.fn.stdpath("config") .. "/lua/themes/matugen.lua") and "matugen" or "catppuccin",
+  transparency = false,
 
   -- hl_override = {
   -- 	Comment = { italic = true },

@@ -36,4 +36,5 @@ require("core.commands")
 
 vim.schedule(function()
 	require("core.mappings")
+	require("core.theme")
 end)

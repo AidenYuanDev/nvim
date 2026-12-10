@@ -264,6 +264,11 @@ map("n", "<leader>cc", "<cmd>Countdown<CR>", { desc = "Countdown check remaining
 map("n", "<leader>cs", "<cmd>CountdownStop<CR>", { desc = "Countdown stop" })
 
 -- ═══════════════════════════════════════════════════
+-- Theme（整套配色，见 lua/core/theme.lua）
+-- ═══════════════════════════════════════════════════
+map("n", "<leader>tc", "<cmd>Theme<CR>", { desc = "Theme pick color scheme (desktop + nvim)" })
+
+-- ═══════════════════════════════════════════════════
 -- Comment Translate
 -- ═══════════════════════════════════════════════════
 map("n", "<leader>th", "<cmd>CommentTranslateHover<CR>", { desc = "Translate hover" })
