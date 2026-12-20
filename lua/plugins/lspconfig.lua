@@ -88,6 +88,8 @@ return {
 		})
 		vim.lsp.config("neocmake", {
 			cmd = { "neocmakelsp", "stdio" },
+			-- it reads $XDG_CONFIG_HOME/neocmakelsp/lint.toml: the one in this repository
+			cmd_env = { XDG_CONFIG_HOME = vim.fn.stdpath("config") },
 			root_markers = { "CMakeLists.txt", ".git" },
 		})
 

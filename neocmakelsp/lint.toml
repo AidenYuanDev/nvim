@@ -1,0 +1,2 @@
+# C0301 (line too long): the default is 80
+line_max_words = 160
