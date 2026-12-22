@@ -1,5 +1,7 @@
 return {
   defaults = { lazy = true },
+  -- plugins marked `dev = true` load from ~/Project/<repo> when it exists, otherwise from GitHub
+  dev = { path = "~/Project", fallback = true },
   install = { colorscheme = { "nvchad" } },
 
   ui = {
