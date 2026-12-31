@@ -7,9 +7,15 @@ return {
 			formatters_by_ft = {
 				html = { "prettier" },
 				css = { "prettier" },
+				scss = { "prettier" },
+				less = { "prettier" },
 				javascript = { "prettier" },
+				javascriptreact = { "prettier" },
 				typescript = { "prettier" },
+				typescriptreact = { "prettier" },
 				json = { "prettier" },
+				jsonc = { "prettier" },
+				graphql = { "prettier" },
 				yaml = { "prettier" },
 				markdown = { "prettier" },
 				c = { "clang-format" },
@@ -21,8 +27,19 @@ return {
 				bash = { "shfmt" },
 				sh = { "shfmt" },
 				toml = { "taplo" },
-				xml = { "xmlformat" },
-				protobuf = { "buf" },
+				xml = { "xmlformatter" },
+				svg = { "xmlformatter" },
+				proto = { "buf" },
+				zsh = { "shfmt" },
+				cs = { "csharpier" },
+				sql = { "sql_formatter" },
+				dockerfile = { "dockerfmt" },
+				-- not in mason: github.com/integrated-application-development/pasfmt
+				pascal = { "pasfmt" },
+				-- no real formatter exists for these, only clean up whitespace
+				dosini = { "trim_whitespace", "trim_newlines" },
+				desktop = { "trim_whitespace", "trim_newlines" },
+				-- svelte, prisma: formatted by their LSP (lsp_format = "fallback")
 			},
 
 			format_on_save = function(bufnr)

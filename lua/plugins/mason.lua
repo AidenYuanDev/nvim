@@ -32,6 +32,18 @@ return {
 			"taplo",
 			"ruff",
 			"protols",
+			"svelte-language-server",
+			"prisma-language-server",
+			-- formatters used by conform.lua
+			"prettier",
+			"gofumpt",
+			"goimports",
+			"shfmt",
+			"xmlformatter",
+			"buf",
+			"csharpier",
+			"sql-formatter",
+			"dockerfmt",
 		},
 	},
 }
